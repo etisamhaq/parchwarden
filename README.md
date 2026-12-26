@@ -8,7 +8,8 @@ Upload an ICT vendor contract and its amendments. Get one finding for each DORA 
 
 ## What it does
 
-- Reads PDF, Word and text files, and refuses scans, damaged files and unresolved tracked changes.
+- Reads PDF, Word and text files, and refuses damaged files and unresolved tracked changes.
+- Reads scanned PDFs with text recognition on your own server, up to 60 scanned pages a file, and warns about pages that were hard to read.
 - Checks 9 rules for ordinary services, 18 for critical ones and 32 for critical ones that may be subcontracted (DORA Article 30 and Delegated Regulation 2025/532).
 - Shows each quote in place in the contract, with its page and clause.
 - Lets a person accept or change every finding. The model's answer is kept beside theirs.
@@ -44,6 +45,7 @@ Open http://localhost:8080 and create the first account straight away. The first
 - **Graphics card:** the `model` service uses the processor unless you give it a GPU in a Compose override file.
 - **Model on another server:** set `PRIVATE_LLM_BASE_URL` and use `compose.lan-model.yml`. Read the note in that file first.
 - **Context window:** `MODEL_CONTEXT` must fit the whole contract. 200,000 characters is roughly 50,000 tokens.
+- **Scans in other languages:** set `OCR_LANGUAGES` in `.env`, for example `eng+deu`. German, French, Italian, Dutch, Portuguese and Spanish are installed.
 - **Backups:** `scripts/backup.sh` and `scripts/restore.sh`.
 - **Forgotten password:** `docker compose exec backend python manage.py changepassword <email>`
 
@@ -56,6 +58,8 @@ cd backend && .venv/bin/python manage.py evaluate path/to/cases --min-recall 0.9
 Each case is a JSON file with the contract text and a label for every rule. `backend/eval/cases/` has two synthetic examples. They test the tool and say nothing about real contracts. Keep real contracts out of Git.
 
 ## Develop
+
+For scanned PDFs, also install Tesseract (`sudo apt install tesseract-ocr`).
 
 You need Python 3.12, Node 22 and an OpenAI-compatible model server such as Ollama or vLLM.
 
@@ -80,4 +84,4 @@ npm run dev                           # http://localhost:5173
 
 ## Not built
 
-Text recognition for scans, single sign-on, password reset by email, the official register file format, and the microenterprise exception in Article 30(3).
+Single sign-on, password reset by email, the official register file format, and the microenterprise exception in Article 30(3).
