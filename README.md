@@ -49,6 +49,16 @@ Open http://localhost:8080 and create the first account straight away. The first
 - **Backups:** `scripts/backup.sh` and `scripts/restore.sh`.
 - **Forgotten password:** `docker compose exec backend python manage.py changepassword <email>`
 
+## Host it on Railway and Vercel
+
+This is handy for a demo. Contracts then sit on Railway's servers, so use your own server for real ones.
+
+- **Railway:** Postgres plus two services from `backend/`. The web service runs `python manage.py migrate --noinput` before each deploy. The worker's start command is `python manage.py run_worker`.
+- **Railway variables:** `SECRET_KEY`, `DATA_ENCRYPTION_KEYS`, `DATABASE_URL`, `ALLOWED_HOSTS` (with `healthcheck.railway.app`), `CORS_ALLOWED_ORIGINS`, `SETUP_CODE`, `PORT=8000` and `NUM_PROXIES=2`. The worker needs the first three, and both need the `PRIVATE_LLM_` settings to run reviews.
+- **Vercel:** root directory `frontend`. The backend address is in `frontend/vercel.json`, in two places.
+
+`SETUP_CODE` stops a stranger from creating the first account. With any other proxy setup, check that the sign-in limit still works, because a wrong `NUM_PROXIES` turns it off.
+
 ## Measure accuracy
 
 ```bash
