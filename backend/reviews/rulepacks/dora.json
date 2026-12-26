@@ -1,6 +1,6 @@
 {
   "id": "dora-ict-contracts",
-  "version": "0.2.0-draft",
+  "version": "0.3.0-draft",
   "name": "DORA ICT contract rules",
   "sources": [
     "Regulation (EU) 2022/2554, Article 30(2) and 30(3)",
@@ -85,7 +85,7 @@
       "reference": "DORA Art. 30(2)(h)",
       "applies_to": "all",
       "severity": "high",
-      "requirement": "Sets out termination rights and the related minimum notice periods.",
+      "requirement": "Sets out termination rights and the related minimum notice periods, in line with what competent and resolution authorities expect.",
       "clause": "The Customer may terminate this Agreement on at least [X] days' written notice, and in each of the circumstances listed in Article 28(7) of Regulation (EU) 2022/2554."
     },
     {
@@ -103,7 +103,7 @@
       "reference": "DORA Art. 30(3)(a)",
       "applies_to": "critical",
       "severity": "high",
-      "requirement": "Includes full service level descriptions with precise quantitative and qualitative performance targets that allow effective monitoring, and corrective action without undue delay when service levels are not met.",
+      "requirement": "Includes full service level descriptions, including how they are updated and revised, with precise quantitative and qualitative performance targets that allow effective monitoring, and corrective action without undue delay when service levels are not met.",
       "clause": "The Provider shall meet the quantitative and qualitative performance targets in Schedule [4] and report against them [monthly]. If a target is missed, the Provider shall take corrective action without undue delay."
     },
     {
@@ -139,8 +139,8 @@
       "reference": "DORA Art. 30(3)(e)(i)",
       "applies_to": "critical",
       "severity": "critical",
-      "requirement": "Gives the financial entity, a third party it appoints, and the competent authority unrestricted rights of access, inspection and audit, including copies of relevant documentation, not impeded or limited by other contract terms or policies.",
-      "clause": "The Customer, any third party it appoints and the competent authority have unrestricted rights of access, inspection and audit in relation to the services, and may take copies of relevant documentation on site. No other term of this Agreement or policy of the Provider limits these rights."
+      "requirement": "Gives the financial entity the right to monitor the provider's performance on an ongoing basis. This includes unrestricted rights of access, inspection and audit for the financial entity, a third party it appoints and the competent authority, and the right to take copies on site of relevant documentation that is critical to the provider's operations. Other contract terms or policies must not impede or limit these rights.",
+      "clause": "The Customer may monitor the Provider's performance on an ongoing basis. The Customer, any third party it appoints and the competent authority have unrestricted rights of access, inspection and audit in relation to the services, and may take copies on site of relevant documentation that is critical to the Provider's operations. No other term of this Agreement or policy of the Provider limits these rights."
     },
     {
       "id": "alternative-assurance",
@@ -298,11 +298,11 @@
     {
       "id": "sub-termination",
       "title": "Right to end the contract over subcontracting",
-      "reference": "RTS Arts. 4(1)(l), 6",
+      "reference": "RTS Arts. 4(1)(l), 6; DORA Art. 28(7)",
       "applies_to": "subcontracting",
       "severity": "critical",
-      "requirement": "Gives the financial entity the right to terminate if the provider makes material subcontracting changes despite an objection, makes them before the notice period ends without approval, or subcontracts a service that the contract does not explicitly permit.",
-      "clause": "The Customer may terminate this Agreement if the Provider implements a material subcontracting change despite the Customer's objection, implements it before the notice period ends without approval, or subcontracts a service not explicitly permitted by this Agreement."
+      "requirement": "Gives the financial entity the right to terminate if the provider makes material subcontracting changes despite an objection, makes them before the notice period ends without approval, or subcontracts a service that the contract does not explicitly permit, and in the circumstances listed in DORA Article 28(7): significant breach, circumstances that could alter performance, weaknesses in ICT risk management, or loss of effective supervision.",
+      "clause": "The Customer may terminate this Agreement if the Provider implements a material subcontracting change despite the Customer's objection, implements it before the notice period ends without approval, or subcontracts a service not explicitly permitted by this Agreement, and in each of the circumstances listed in Article 28(7) of Regulation (EU) 2022/2554."
     }
   ]
 }
