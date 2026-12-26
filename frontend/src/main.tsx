@@ -13,6 +13,8 @@ import { Problem, useAction, useLoad } from './ui';
 
 function App() {
   const [signedIn, setSignedIn] = useState(false);
+  const server = useLoad(() => get<{ cloud_test_host: string }>('/server/'), 'server');
+  const cloud = server.data?.cloud_test_host;
   useEffect(() => whenSignedOut(() => setSignedIn(false)), []);
   return (
     <>
@@ -22,8 +24,9 @@ function App() {
           {signedIn && <button className="ml-auto text-sm underline" onClick={signOut}>Sign out</button>}
         </div>
       </header>
+      {cloud && <p role="note" className="border-b border-amber-400 bg-amber-100 px-4 py-2 text-center text-sm font-semibold">Test server: contracts are sent to {cloud}, an outside AI service. Upload made-up contracts only.</p>}
       <main className="mx-auto max-w-6xl px-4 py-8">
-        {signedIn ? <Pages /> : <SignIn onDone={() => setSignedIn(true)} />}
+        {signedIn ? <Pages /> : <SignIn cloud={cloud !== ''} onDone={() => setSignedIn(true)} />}
       </main>
     </>
   );

@@ -18,7 +18,7 @@ Upload an ICT vendor contract and its amendments. Get one finding for each DORA 
 
 ## What it guarantees
 
-- **Private or nothing.** There is one model endpoint, no cloud provider and no fallback. Public internet addresses are refused unless you name them as trusted.
+- **Private or nothing.** There is one model endpoint and no fallback. Cloud AI is off, unless you set `CLOUD_TEST_HOST` for a demo, which puts a warning on every page. Public internet addresses are refused unless you name them as trusted.
 - **No silent gaps.** An unusable answer is asked again once, then marked "check by hand". It never counts towards the score.
 - **Verified quotes.** An answer whose quote is not in the contract is discarded.
 - **No cut-off contracts.** Contracts that are too long are refused. If the model server reports reading far less than it was sent, the review fails with an error.

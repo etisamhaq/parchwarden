@@ -87,6 +87,12 @@ PRIVATE_LLM_TIMEOUT = int(os.getenv('PRIVATE_LLM_TIMEOUT', '180'))
 # here is a statement that you control it.
 PRIVATE_LLM_TRUSTED_HOSTS = _list('PRIVATE_LLM_TRUSTED_HOSTS')
 
+# For demos only: one cloud AI host that may receive contracts, such as
+# api.groq.com. Every page then warns that contracts leave this server.
+CLOUD_TEST_HOST = os.getenv('CLOUD_TEST_HOST', '').strip().lower()
+# For reasoning models that accept it: low, medium or high. Empty sends nothing.
+PRIVATE_LLM_REASONING_EFFORT = os.getenv('PRIVATE_LLM_REASONING_EFFORT', '')
+
 # Longer contracts are refused with a clear message, never silently cut.
 MAX_CONTRACT_CHARS = int(os.getenv('MAX_CONTRACT_CHARS', '200000'))
 MAX_UPLOAD_BYTES = int(os.getenv('MAX_UPLOAD_BYTES', str(15 * 1024 * 1024)))
