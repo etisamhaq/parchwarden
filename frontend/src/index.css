@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-parch text-ink; }
+:focus-visible { outline: 2px solid #9a3b2e; outline-offset: 2px; }
+
+@layer components {
+  .field { @apply w-full rounded border border-edge bg-white p-3 text-sm; }
+  .btn { @apply rounded bg-ink px-4 py-2.5 font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50; }
+}
