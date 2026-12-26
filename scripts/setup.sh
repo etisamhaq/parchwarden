@@ -15,5 +15,7 @@ ALLOWED_HOSTS=localhost,127.0.0.1
 PRIVATE_LLM_BASE_URL=http://model:11434/v1
 PRIVATE_LLM_MODEL=
 PRIVATE_LLM_TIMEOUT=600
+# Languages of scanned contracts, joined with +: eng deu fra ita nld por spa
+OCR_LANGUAGES=eng
 EOF
 echo "Created .env. Set PRIVATE_LLM_MODEL in it, and store DATA_ENCRYPTION_KEYS somewhere safe."
