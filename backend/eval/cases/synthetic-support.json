@@ -1,0 +1,14 @@
+{
+  "name": "Synthetic support agreement, non-critical service",
+  "source": "Written for testing. Not a real contract, and not labelled by a lawyer.",
+  "critical": false,
+  "subcontracting": false,
+  "documents": [
+    {"name": "Support Agreement", "text": "SUPPORT AGREEMENT between Lintel Desk Ltd (the Provider) and Examplepay EMI (the Customer)\n\n1. The Provider shall provide the help desk software and email support services described in full in Annex A. Subcontracting of any ICT service supporting a critical or important function is not permitted.\n2. The services are provided from Ireland, where all Customer data is processed and stored. The Provider shall give the Customer sixty days' prior written notice before changing any of these locations.\n3. The Provider shall answer support requests within eight business hours. The parties may update or revise this service level in writing.\n4. If an ICT incident related to the services occurs, the Provider shall assist the Customer at no additional cost.\n5. If this Agreement ends, or if the Provider becomes insolvent, enters resolution or discontinues its business, the Provider shall give the Customer access to, and return, all personal and non-personal data in CSV format within thirty days.\n6. Either party may terminate this Agreement on thirty days' written notice.\n7. The annual fee is EUR 4,800.00."}
+  ],
+  "expected": {
+    "service-description": "met", "locations": "met", "data-protection": "missing", "data-return": "met",
+    "service-levels": "met", "incident-assistance": "met", "authority-cooperation": "missing",
+    "termination": "met", "training": "missing"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Synthetic hosting agreement with an amendment",
+  "source": "Written for testing. Not a real contract, and not labelled by a lawyer.",
+  "critical": true,
+  "subcontracting": false,
+  "documents": [
+    {"name": "Hosting Agreement", "text": "HOSTING SERVICES AGREEMENT\nbetween Northfield Hosting B.V. (the Provider) and Examplepay EMI (the Customer)\n\n1. Services\n1.1 The Provider shall provide the managed hosting, database administration and monitoring services described in full in Schedule 1.\n1.2 The Provider shall not subcontract any ICT service supporting a critical or important function of the Customer, or any material part of such a service.\n\n2. Location\n2.1 The services are provided from the Netherlands and Ireland. Customer data is processed and stored only in Amsterdam and Dublin.\n\n3. Security\n3.1 The Provider shall maintain technical and organisational measures that ensure the availability, authenticity, integrity and confidentiality of Customer data, including personal data.\n3.2 The Provider shall maintain a business contingency plan and test it at least once a year, and shall maintain ICT security measures, tools and policies appropriate to the services.\n\n4. Service levels\n4.1 The Provider shall meet the service levels in Schedule 2, including monthly availability of 99.95 percent and a response time of 30 minutes for priority one incidents. Service levels may be revised only by written agreement.\n4.2 If a service level is missed, the Provider shall deliver a corrective action plan within five business days.\n\n5. Incidents\n5.1 The Provider shall assist the Customer with any ICT incident related to the services. This assistance is charged at the Provider's then-current rates.\n\n6. Audit\n6.1 The Customer may audit the Provider once in any twelve-month period, on sixty days' written notice, during business hours and at the Customer's cost. The Provider may refuse an audit where it has supplied an ISO 27001 certificate.\n\n7. Fees\n7.1 The annual fee is EUR 120,000.00, payable quarterly in advance.\n\n8. Term and termination\n8.1 Either party may terminate this Agreement on ninety days' written notice, or immediately for material breach.\n8.2 On termination the Provider shall delete all Customer data within ten days.\n\n9. General\n9.1 This Agreement is governed by the laws of the Netherlands."},
+    {"name": "Amendment 1", "text": "AMENDMENT 1 to the Hosting Services Agreement between Northfield Hosting B.V. and Examplepay EMI\n\n1. A new clause 9.2 is added: The Provider shall fully cooperate with the competent authorities and the resolution authorities of the Customer, including any person appointed by them.\n2. A new clause 4.3 is added: The Provider shall notify the Customer within two business days of any development that might have a material impact on its ability to provide the services in line with the agreed service levels, and shall report on performance every month."}
+  ],
+  "expected": {
+    "service-description": "met", "locations": "partial", "data-protection": "met", "data-return": "conflicting",
+    "service-levels": "met", "incident-assistance": "conflicting", "authority-cooperation": "met",
+    "termination": "met", "training": "missing", "performance-targets": "met", "reporting": "met",
+    "continuity": "met", "tlpt": "missing", "audit-rights": "conflicting", "alternative-assurance": "missing",
+    "inspection-cooperation": "missing", "audit-details": "partial", "exit": "missing"
+  }
+}
