@@ -291,3 +291,21 @@ def test_workspace_retention_sets_the_deletion_date(owner, ws):
     c = owner.post(f'/api/workspaces/{ws}/contracts/', {
         'vendor': 'V', 'title': 'T', 'critical': True, 'subcontracting': True}, format='json').json()
     assert c['delete_on'] == str(timezone.localdate() + timedelta(days=10))
+
+
+def test_sign_in_limit_ignores_faked_addresses(db, monkeypatch):
+    from django.core.cache import cache
+    from rest_framework.settings import api_settings
+    from rest_framework.throttling import ScopedRateThrottle
+    monkeypatch.setattr(ScopedRateThrottle, 'THROTTLE_RATES', {'auth': '3/hour'})
+    monkeypatch.setattr(api_settings, 'NUM_PROXIES', 2, raising=False)
+    cache.clear()
+
+    def attempt(forwarded):
+        return APIClient().get('/api/auth/login/', HTTP_X_FORWARDED_FOR=forwarded).status_code
+    try:
+        # Whatever the visitor sends first, only the entries added by our proxies count.
+        assert [attempt(f'203.0.113.{i}, 198.51.100.7, 10.0.0.{i}') for i in range(4)] == [405, 405, 405, 429]
+        assert attempt('198.51.100.8, 10.0.0.1') == 405
+    finally:
+        cache.clear()
