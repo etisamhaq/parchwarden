@@ -2,10 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
-body { @apply bg-parch text-ink; }
-:focus-visible { outline: 2px solid #9a3b2e; outline-offset: 2px; }
+@font-face {
+  font-family: 'Schibsted Grotesk Variable';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('@fontsource-variable/stix-two-text/files/stix-two-text-latin-wght-normal.woff2') format('woff2');
+}
+
+@layer base {
+  html { @apply scroll-smooth; scroll-padding-top: 6rem; }
+  body { @apply bg-white font-sans text-ink antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  mark { @apply bg-marker text-ink; }
+  :focus-visible { outline: 3px solid #0E352E; outline-offset: 3px; border-radius: 2px; }
+  .on-ink :focus-visible { outline-color: #FFE45C; }
+  ::selection { background: #FFE45C; color: #0E352E; }
+}
 
 @layer components {
-  .field { @apply w-full rounded border border-edge bg-white p-3 text-sm; }
-  .btn { @apply rounded bg-ink px-4 py-2.5 font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50; }
+  .wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  .field { @apply w-full rounded-md border border-[#7E958D] bg-white px-3 py-2.5 text-base sm:text-sm; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md bg-ink px-5 py-3 text-center text-[0.95rem] font-semibold leading-tight text-white transition-colors hover:bg-moss active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-marker { @apply btn bg-marker text-ink hover:bg-[#FFD91F]; }
+  .btn-line { @apply btn bg-transparent text-ink ring-2 ring-inset ring-ink hover:bg-ink hover:text-white; }
+  .link { @apply font-semibold underline decoration-2 underline-offset-4 hover:decoration-marker; }
+  .panel { @apply rounded-lg border border-edge bg-white p-5; }
+}
+
+/* A highlighter stroke, drawn left to right. */
+.stroke {
+  background: linear-gradient(100deg, transparent 0.4%, #FFE45C 1.2%, #FFE45C 98.8%, transparent 99.6%) no-repeat 0 0 / 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.06em 0.1em;
+  margin: 0 -0.1em;
+}
+/* Opens and closes without knowing the height. */
+.fold { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+.fold > * { min-height: 0; overflow: hidden; }
+.fold[data-open='true'] { grid-template-rows: 1fr; visibility: visible; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stroke-draw { animation: draw 0.9s cubic-bezier(0.3, 0, 0.2, 1) both; }
+  .stroke-first { animation-delay: 0.7s; }
+  @keyframes draw { from { background-size: 0 100%; } }
+  .fold { transition: grid-template-rows 0.32s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.32s; }
+  .pop { animation: pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+  @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
+  /* Tied to scrolling: the steps inside your server fill in order, and the false quote is struck out. */
+  @supports (animation-timeline: view()) {
+    .fill::before { content: ''; position: absolute; inset: -3px 0 auto; height: 3px; background: #FFE45C; transform-origin: left; animation: fill linear both; animation-timeline: view(); animation-range: entry 100% cover 45%; }
+    .fill:nth-child(2)::before { animation-range: entry 130% cover 50%; }
+    .fill:nth-child(3)::before { animation-range: entry 160% cover 55%; }
+    .fill:nth-child(4)::before { animation-range: entry 190% cover 60%; }
+    @keyframes fill { from { transform: scaleX(0); } }
+    .struck { text-decoration: none; background: linear-gradient(#B8142F, #B8142F) no-repeat 0 58% / 100% 3px; animation: strike linear both; animation-timeline: view(); animation-range: cover 25% cover 48%; }
+    @keyframes strike { from { background-size: 0 3px; } }
+  }
+  ::view-transition-old(root) { animation-duration: 0.12s; }
+  ::view-transition-new(root) { animation-duration: 0.22s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
