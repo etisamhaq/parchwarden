@@ -7,12 +7,11 @@ import { Loading } from './ui';
 const App = lazy(() => import('./app/App'));
 const app = <Suspense fallback={<div className="p-8"><Loading /></div>}><App /></Suspense>;
 
-const Layout = lazy(() => import('./site/Layout'));
 const page = (load: Parameters<typeof lazy>[0]) => { const Page = lazy(load); return <Page />; };
 // The public website is only built for our own address, not for customers' installs.
 // The setting is read here directly so the build can leave the pages out.
 const site: RouteObject[] = import.meta.env.VITE_SITE === '1' ? [{
-  element: <Suspense><Layout /></Suspense>,
+  element: <Suspense>{page(() => import('./site/Layout'))}</Suspense>,
   children: [
     { path: '/', element: page(() => import('./site/Home')) },
     { path: '/features', element: page(() => import('./site/Features')) },
