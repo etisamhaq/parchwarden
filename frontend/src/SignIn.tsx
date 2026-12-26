@@ -23,9 +23,9 @@ export function SignIn({ onDone }: { onDone: () => void }) {
         <label className="block text-sm font-semibold">Password
           <input className="field mt-1 font-normal" type="password" autoComplete={isNew ? 'new-password' : 'current-password'} required value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
-        {isNew && <label className="block text-sm font-semibold">Invite code
+        {isNew && <label className="block text-sm font-semibold">Invite or setup code
           <input className="field mt-1 font-normal" value={invite} onChange={(e) => setInvite(e.target.value)} />
-          <span className="mt-1 block text-xs font-normal text-muted">Leave empty only for the first account on a new server.</span>
+          <span className="mt-1 block text-xs font-normal text-muted">The first account on a new server uses the setup code, if one was set.</span>
         </label>}
         <Problem text={error} />
         <button className="btn w-full" disabled={busy}>{isNew ? 'Create account' : 'Sign in'}</button>

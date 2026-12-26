@@ -37,6 +37,8 @@ export interface RegisterView {
 
 // Tokens are held in memory only. Signing in again after a reload is the price
 // of never leaving them in browser storage.
+// Empty when the site and the API share an address, as in the Docker install.
+const API = import.meta.env.VITE_API_URL ?? '';
 let access = '';
 let refresh = '';
 let onSignedOut: () => void = () => {};
@@ -58,7 +60,7 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
   const form = body instanceof FormData;
   if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
   try {
-    return await fetch(`/api${path}`, { method, headers, body: form ? body : body === undefined ? undefined : JSON.stringify(body) });
+    return await fetch(`${API}/api${path}`, { method, headers, body: form ? body : body === undefined ? undefined : JSON.stringify(body) });
   } catch {
     throw new Error('The Parchwarden server could not be reached.');
   }
