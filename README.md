@@ -1,0 +1,83 @@
+# Parchwarden
+
+Private DORA contract checks for payment and e-money firms, and the consultants who advise them.
+
+Upload an ICT vendor contract and its amendments. Get one finding for each DORA rule that applies, with quotes that really appear in the contract, draft wording for the gaps, and a Word report. The contract goes to a model on your own servers and nowhere else.
+
+**Status: ready for a pilot with test contracts, not for real compliance decisions.** A lawyer has not approved the rules or the draft wording, and accuracy has not been measured on contracts labelled by a lawyer.
+
+## What it does
+
+- Reads PDF, Word and text files, and refuses scans, damaged files and unresolved tracked changes.
+- Checks 9 rules for ordinary services, 18 for critical ones and 32 for critical ones that may be subcontracted (DORA Article 30 and Delegated Regulation 2025/532).
+- Shows each quote in place in the contract, with its page and clause.
+- Lets a person accept or change every finding. The model's answer is kept beside theirs.
+- Compares the DORA register with the signed contracts, using a CSV import.
+- Keeps each client in a separate workspace, with owner, reviewer and viewer roles.
+
+## What it guarantees
+
+- **Private or nothing.** There is one model endpoint, no cloud provider and no fallback. Public internet addresses are refused unless you name them as trusted.
+- **No silent gaps.** An unusable answer is asked again once, then marked "check by hand". It never counts towards the score.
+- **Verified quotes.** An answer whose quote is not in the contract is discarded.
+- **No cut-off contracts.** Contracts that are too long are refused. If the model server reports reading far less than it was sent, the review fails with an error.
+- **Encrypted at rest.** Contract text, findings, decisions and register rows are encrypted in the database. Vendor names, contract titles, references, file names and user emails are not. Uploaded files are not kept.
+- **Automatic deletion.** Each contract has a deletion date. Backups keep their own copies, so delete old backups too.
+
+A verified quote proves the words are in the contract. It does not prove the model judged them correctly, so a person must review every finding.
+
+## Install on a server
+
+You need Docker with Compose, and a machine that can run a capable model.
+
+```bash
+scripts/setup.sh                      # creates .env with fresh secrets
+scripts/get-model.sh <model name>     # downloads a model while online
+# set PRIVATE_LLM_MODEL in .env, then:
+docker compose --profile model up -d --build
+```
+
+Open http://localhost:8080 and create the first account straight away. The first account needs no invite, and every later one does.
+
+- **Keep `DATA_ENCRYPTION_KEYS` safe**, away from the backups. Without it the contracts cannot be read.
+- **Sharing it:** put your own HTTPS proxy in front, add your domain to `ALLOWED_HOSTS`, and set `NUM_PROXIES=2` in `.env`.
+- **Graphics card:** the `model` service uses the processor unless you give it a GPU in a Compose override file.
+- **Model on another server:** set `PRIVATE_LLM_BASE_URL` and use `compose.lan-model.yml`. Read the note in that file first.
+- **Context window:** `MODEL_CONTEXT` must fit the whole contract. 200,000 characters is roughly 50,000 tokens.
+- **Backups:** `scripts/backup.sh` and `scripts/restore.sh`.
+- **Forgotten password:** `docker compose exec backend python manage.py changepassword <email>`
+
+## Measure accuracy
+
+```bash
+cd backend && .venv/bin/python manage.py evaluate path/to/cases --min-recall 0.9
+```
+
+Each case is a JSON file with the contract text and a label for every rule. `backend/eval/cases/` has two synthetic examples. They test the tool and say nothing about real contracts. Keep real contracts out of Git.
+
+## Develop
+
+You need Python 3.12, Node 22 and an OpenAI-compatible model server such as Ollama or vLLM.
+
+```bash
+cd backend
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+cp .env.example .env                  # set PRIVATE_LLM_MODEL
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py runserver  # and, in another terminal: manage.py run_worker
+.venv/bin/python -m pytest
+```
+
+```bash
+cd frontend
+npm install
+npm run dev                           # http://localhost:5173
+```
+
+- `backend/reviews/`: the private model client, the review engine, quote checks and the rule pack
+- `backend/contracts/`: storage, access, uploads, background jobs, reports and the register
+- `frontend/src/`: the web pages
+
+## Not built
+
+Text recognition for scans, single sign-on, password reset by email, the official register file format, and the microenterprise exception in Article 30(3).
