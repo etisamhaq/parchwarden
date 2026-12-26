@@ -47,6 +47,7 @@ Open http://localhost:8080 and create the first account straight away. The first
 - **Context window:** `MODEL_CONTEXT` must fit the whole contract. 200,000 characters is roughly 50,000 tokens.
 - **Scans in other languages:** set `OCR_LANGUAGES` in `.env`, for example `eng+deu`. German, French, Italian, Dutch, Portuguese and Spanish are installed.
 - **Backups:** `scripts/backup.sh` and `scripts/restore.sh`.
+- **Changing a password:** use the Account page. It signs out every other device.
 - **Forgotten password:** `docker compose exec backend python manage.py changepassword <email>`
 
 ## Host it on Railway and Vercel
@@ -55,6 +56,7 @@ This is handy for a demo. Contracts then sit on Railway's servers, so use your o
 
 - **Railway:** Postgres plus two services from `backend/`. The web service runs `python manage.py migrate --noinput` before each deploy. The worker's start command is `python manage.py run_worker`.
 - **Railway variables:** `SECRET_KEY`, `DATA_ENCRYPTION_KEYS`, `DATABASE_URL`, `ALLOWED_HOSTS` (with `healthcheck.railway.app`), `CORS_ALLOWED_ORIGINS`, `SETUP_CODE`, `PORT=8000` and `NUM_PROXIES=2`. The worker needs the first three, and both need the `PRIVATE_LLM_` settings to run reviews.
+- **Messages:** the website's contact form saves to the database, encrypted, for 180 days. Whoever created the first account reads them under Messages.
 - **Vercel:** root directory `frontend`. The backend address is in `frontend/vercel.json`, in two places.
 
 `SETUP_CODE` stops a stranger from creating the first account. With any other proxy setup, check that the sign-in limit still works, because a wrong `NUM_PROXIES` turns it off.
@@ -90,7 +92,11 @@ npm run dev                           # http://localhost:5173
 
 - `backend/reviews/`: the private model client, the review engine, quote checks and the rule pack
 - `backend/contracts/`: storage, access, uploads, background jobs, reports and the register
-- `frontend/src/`: the web pages
+- `backend/contact/`: messages from the website's contact form
+- `frontend/src/app/`: the product, from sign-in onwards
+- `frontend/src/site/`: the public website
+
+The public website is only built when `VITE_SITE=1`, which `vercel.json` and `npm run dev` set. A Docker install opens straight into the app. The website shows a copy of the rules, so run `python3 scripts/sync-rules.py` after changing the rule pack. A test fails if you forget.
 
 ## Not built
 
