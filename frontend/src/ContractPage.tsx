@@ -44,6 +44,7 @@ export function ContractPage({ ws }: { ws: Workspace }) {
             <input className="mt-1 block w-full text-sm font-normal" type="file" accept=".pdf,.docx,.txt" disabled={busy || !!active}
               onChange={(e) => { const input = e.target; const f = input.files?.[0]; if (f) void act(() => upload(`/contracts/${c.id}/documents/`, f)).then(() => { input.value = ''; }); }} />
           </label>}
+          {busy && <p className="text-sm" role="status">Working. A long scan can take a few minutes to read.</p>}
           <p className="text-xs text-muted">Only the text is kept, encrypted. The file itself is not stored.</p>
         </section>
         <section className="space-y-4 rounded border border-edge bg-white p-5">
