@@ -15,6 +15,11 @@ from contracts.models import Invite
 from .models import User
 
 
+def tokens(user):
+    refresh = RefreshToken.for_user(user)
+    return {'access': str(refresh.access_token), 'refresh': str(refresh)}
+
+
 class RegisterSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
@@ -47,7 +52,8 @@ class RegisterView(APIView):
         data = serializer.validated_data
         with transaction.atomic():
             first = not User.objects.exists()
-            user = User.objects.create_user(data['email'], data['password'])
+            # The first account runs the server, so it can read contact messages.
+            user = User.objects.create_user(data['email'], data['password'], is_staff=first)
             if first:
                 allowed = not settings.SETUP_CODE or constant_time_compare(data['invite'], settings.SETUP_CODE)
             else:
@@ -57,9 +63,7 @@ class RegisterView(APIView):
                 return Response({'detail': 'You need a valid setup code to create the first account.' if first else
                                  'You need a valid invite code to create an account.'},
                                 status=status.HTTP_403_FORBIDDEN)
-        refresh = RefreshToken.for_user(user)
-        return Response({'access': str(refresh.access_token), 'refresh': str(refresh)},
-                        status=status.HTTP_201_CREATED)
+        return Response(tokens(user), status=status.HTTP_201_CREATED)
 
 
 class LoginSerializer(TokenObtainPairSerializer):
@@ -71,3 +75,26 @@ class LoginSerializer(TokenObtainPairSerializer):
 class LoginView(TokenObtainPairView):
     serializer_class = LoginSerializer
     throttle_scope = 'auth'
+
+
+class MeView(APIView):
+    def get(self, request):
+        return Response({'email': request.user.email, 'runs_server': request.user.is_staff})
+
+
+class PasswordView(APIView):
+    """Change the password. Other sessions end; this one gets fresh tokens."""
+
+    throttle_scope = 'auth'
+
+    def post(self, request):
+        new = str(request.data.get('new', ''))
+        if not request.user.check_password(str(request.data.get('current', ''))):
+            return Response({'detail': 'The current password is wrong.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            validate_password(new, request.user)
+        except ValidationError as exc:
+            return Response({'detail': ' '.join(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
+        request.user.set_password(new)
+        request.user.save(update_fields=['password'])
+        return Response(tokens(request.user))
