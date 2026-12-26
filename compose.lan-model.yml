@@ -1,0 +1,9 @@
+# Use this when the model runs on another server of yours:
+#   docker compose -f compose.yml -f compose.lan-model.yml up -d
+# These containers can then reach other networks, so limit outbound traffic with
+# your own firewall. Parchwarden still refuses public model addresses.
+services:
+  backend: { networks: [private, lan] }
+  worker: { networks: [private, lan] }
+networks:
+  lan: {}

@@ -1,0 +1,80 @@
+# Parchwarden on one server. Everything that touches a contract sits on the
+# "private" network, which has no route to the internet.
+name: parchwarden
+
+x-app: &app
+  build: ./backend
+  image: parchwarden-backend
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://parchwarden:${DB_PASSWORD:?run scripts/setup.sh first}@db:5432/parchwarden
+    NUM_PROXIES: ${NUM_PROXIES:-1}
+  networks: [private]
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: parchwarden
+      POSTGRES_DB: parchwarden
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run scripts/setup.sh first}
+    volumes: [db:/var/lib/postgresql/data]
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U parchwarden"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: python manage.py migrate --noinput
+    restart: "no"
+    depends_on: { db: { condition: service_healthy } }
+
+  backend:
+    <<: *app
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/health', headers={'Host': 'localhost'}))"]
+      interval: 10s
+      retries: 10
+
+  worker:
+    <<: *app
+    command: python manage.py run_worker
+    stop_grace_period: 30s
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  # Optional model server: docker compose --profile model up -d
+  # Download a model first with scripts/get-model.sh.
+  model:
+    image: ollama/ollama
+    profiles: [model]
+    environment:
+      OLLAMA_CONTEXT_LENGTH: ${MODEL_CONTEXT:-65536}
+    volumes: [models:/root/.ollama]
+    networks: [private]
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    image: parchwarden-web
+    # Local only. Put your own HTTPS proxy in front to share it.
+    ports: ["${WEB_BIND:-127.0.0.1:8080}:80"]
+    networks: [private, edge]
+    depends_on: { backend: { condition: service_healthy } }
+    restart: unless-stopped
+
+networks:
+  private: { internal: true }
+  edge: {}
+
+volumes:
+  db: {}
+  models: {}
