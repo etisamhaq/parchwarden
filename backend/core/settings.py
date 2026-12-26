@@ -88,6 +88,14 @@ MAX_CONTRACT_CHARS = int(os.getenv('MAX_CONTRACT_CHARS', '200000'))
 MAX_UPLOAD_BYTES = int(os.getenv('MAX_UPLOAD_BYTES', str(15 * 1024 * 1024)))
 MAX_PDF_PAGES = 500
 
+# ── Text recognition for scans ──────────────────────────────────────────────
+# Runs on this server with Tesseract. Language codes are joined with +, such as
+# eng+deu. Each extra language is slower and can add mistakes.
+OCR_LANGUAGES = os.getenv('OCR_LANGUAGES', 'eng')
+OCR_PROCESSES = int(os.getenv('OCR_PROCESSES', '4'))
+OCR_TIMEOUT = 240  # seconds for one file; keep below the nginx proxy timeout
+MAX_SCANNED_PAGES = int(os.getenv('MAX_SCANNED_PAGES', '60'))
+
 # ── Encryption at rest ──────────────────────────────────────────────────────
 # Comma-separated Fernet keys. The first encrypts; all can decrypt, so put a new
 # key in front to rotate. Losing these keys means losing the stored contracts.

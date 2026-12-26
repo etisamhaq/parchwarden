@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 
 from django.conf import settings
 
+from . import ocr
+
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 FALLBACK = '{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback'
 MAX_UNZIPPED = 200 * 1024 * 1024
@@ -49,10 +51,15 @@ def _pdf(data: bytes) -> Extracted:
         raise
     except Exception as exc:  # pypdf raises many types on damaged files
         raise ExtractError('This PDF could not be read. It may be damaged.') from exc
+    # A scan can still carry a short stamp, such as an e-signature number.
+    scanned = [n for n, (p, text) in enumerate(zip(reader.pages, pages)) if len(text) < 200 and _has_image(p)]
+    read = _recognise(data, scanned) if scanned else {}
+    for n, page in read.items():
+        if len(page.text) > len(pages[n]):
+            pages[n] = _tidy(page.text)
     empty = [n for n, text in enumerate(pages, 1) if len(text) < 20]
     if len(empty) * 2 > len(pages) or not pages:
-        raise ExtractError('This PDF looks like a scan with no readable text. '
-                           'Run text recognition (OCR) on it first, then upload it again.')
+        raise ExtractError('Too little text could be read from this PDF. Upload a clearer scan or the original file.')
     out = Extracted('')
     for text in pages:
         if out.text:
@@ -62,7 +69,40 @@ def _pdf(data: bytes) -> Extracted:
     if empty:
         out.warnings.append('No text could be read on page ' + ', '.join(map(str, empty)) +
                             '. Clauses there will look missing.')
+    recognised = [n + 1 for n in sorted(read) if n + 1 not in empty]
+    if recognised:
+        out.warnings.append('Text recognition was used on page ' + ', '.join(map(str, recognised)) +
+                            '. It can misread words and numbers, so check quotes against the original.')
+    unclear = [n + 1 for n in sorted(read) if n + 1 not in empty and read[n].confidence < ocr.CLEAR]
+    if unclear:
+        out.warnings.append('The scan is hard to read on page ' + ', '.join(map(str, unclear)) +
+                            '. Check these pages by hand.')
     return out
+
+
+def _has_image(page) -> bool:
+    """True if the page draws a picture, directly or inside a form."""
+    def search(resources, depth):
+        objects = resources.get_object().get('/XObject') if resources else None
+        for item in (objects.get_object().values() if objects else ()):
+            item = item.get_object()
+            if item.get('/Subtype') == '/Image' or (depth and search(item.get('/Resources'), depth - 1)):
+                return True
+        return False
+    try:
+        return search(page.get('/Resources'), 3) or b' ID ' in (contents.get_data() if (contents := page.get_contents()) else b'')
+    except Exception:  # malformed resources: let text recognition try
+        return True
+
+
+def _recognise(data: bytes, pages: list[int]) -> dict[int, ocr.Page]:
+    if len(pages) > settings.MAX_SCANNED_PAGES:
+        raise ExtractError(f'This PDF has {len(pages)} scanned pages, and at most {settings.MAX_SCANNED_PAGES} can '
+                           'be read at once. Split it into smaller files and upload them in order.')
+    try:
+        return ocr.read(data, pages)
+    except ocr.OcrError as exc:
+        raise ExtractError(str(exc)) from exc
 
 
 def _paragraph(p) -> str:
