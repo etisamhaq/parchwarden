@@ -6,6 +6,7 @@ This is the product's central promise, so it is small and strict:
 - the endpoint must be on a private network, or explicitly named as trusted
 - proxy environment variables and HTTP redirects are ignored, because either
   could quietly send a contract somewhere else
+- the one exception is CLOUD_TEST_HOST, for demos, which puts a warning on every page
 - failure is an error the user sees, never a reroute
 - a server that quietly shortens the contract is caught and reported
 """
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import ipaddress
 import socket
+import time
 from urllib.parse import urlsplit
 
 import httpx
@@ -21,6 +23,8 @@ from django.conf import settings
 
 #: More characters per token than this means the server shortened the prompt.
 MAX_CHARS_PER_TOKEN = 8
+#: A busy server (HTTP 429) is asked again, waiting this long at most each time.
+BUSY_TRIES, BUSY_WAIT = 5, 90
 
 
 class PrivateModelError(Exception):
@@ -40,7 +44,7 @@ def checked_base_url() -> str:
     parts = urlsplit(base)
     if parts.scheme not in ('http', 'https') or not parts.hostname:
         raise PrivateModelError('The private model address is not valid.')
-    if parts.hostname in settings.PRIVATE_LLM_TRUSTED_HOSTS:
+    if parts.hostname in {*settings.PRIVATE_LLM_TRUSTED_HOSTS, settings.CLOUD_TEST_HOST}:
         if parts.scheme != 'https':
             raise PrivateModelError('A trusted host outside the private network must use HTTPS.')
         return base
@@ -56,23 +60,45 @@ def checked_base_url() -> str:
     return base
 
 
+def _retry_after(response: httpx.Response) -> float:
+    try:
+        return max(1.0, float(response.headers.get('retry-after', 15)))
+    except ValueError:
+        return 15.0
+
+
 def ask(system: str, user: str, *, max_tokens: int = 3000) -> str:
     base = checked_base_url()
     headers = {}
     if settings.PRIVATE_LLM_API_KEY:
         headers['Authorization'] = f'Bearer {settings.PRIVATE_LLM_API_KEY}'
+    body = {
+        'model': settings.PRIVATE_LLM_MODEL,
+        'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
+        'temperature': 0,
+        'max_tokens': max_tokens,
+    }
+    if settings.PRIVATE_LLM_REASONING_EFFORT:
+        body['reasoning_effort'] = settings.PRIVATE_LLM_REASONING_EFFORT
     try:
         with httpx.Client(trust_env=False, follow_redirects=False,
                           timeout=settings.PRIVATE_LLM_TIMEOUT) as client:
-            response = client.post(f'{base}/chat/completions', headers=headers, json={
-                'model': settings.PRIVATE_LLM_MODEL,
-                'messages': [{'role': 'system', 'content': system},
-                             {'role': 'user', 'content': user}],
-                'temperature': 0,
-                'max_tokens': max_tokens,
-            })
+            for attempt in range(1, BUSY_TRIES + 1):
+                response = client.post(f'{base}/chat/completions', headers=headers, json=body)
+                if response.status_code != 429 or attempt == BUSY_TRIES:
+                    break
+                wait = _retry_after(response)
+                if wait > BUSY_WAIT:
+                    break
+                time.sleep(wait)
     except httpx.HTTPError as exc:
         raise PrivateModelError('The private model did not respond.') from exc
+    if response.status_code == 429:
+        raise PrivateModelError('The model has reached its usage limit. Try again later.')
+    if response.status_code == 413:
+        raise PrivateModelError('The contract is too long for the model\'s limits, so it was not reviewed.')
+    if response.status_code in (401, 403):
+        raise PrivateModelError('The model refused the API key. Check PRIVATE_LLM_API_KEY.')
     if response.status_code != 200:
         raise PrivateModelError(f'The private model returned an error (HTTP {response.status_code}).')
     try:

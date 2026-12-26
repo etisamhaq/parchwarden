@@ -13,15 +13,16 @@ class ModelServer:
     def __init__(self):
         self.requests, self.replies, self.status, self.headers = [], [], 200, {}
         self.usage = None
+        self.statuses = []  # used up first, then self.status
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
                 outer.requests.append(json.loads(self.rfile.read(int(self.headers['Content-Length']))))
-                content = outer.replies.pop(0) if outer.replies else '[]'
+                content = outer.replies.pop(0) if outer.replies and not outer.statuses else '[]'
                 body = json.dumps({'choices': [{'message': {'content': content}, 'finish_reason': 'stop'}],
                                    'usage': outer.usage})
-                self.send_response(outer.status)
+                self.send_response(outer.statuses.pop(0) if outer.statuses else outer.status)
                 for k, v in outer.headers.items():
                     self.send_header(k, v)
                 self.end_headers()

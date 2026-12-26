@@ -10,7 +10,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from reviews import engine
-from reviews.llm import PrivateModelError
+from reviews.llm import BUSY_TRIES, BUSY_WAIT, PrivateModelError
 
 from .extract import where
 from .models import Contract, Document, Event, Finding, Review
@@ -34,8 +34,10 @@ def pack_info() -> dict:
 
 def claim_next() -> Review | None:
     """Take the oldest waiting job, including one whose worker has died."""
-    # A running job checks in at least once per pair of model calls.
-    stale = timezone.now() - timedelta(seconds=3 * settings.PRIVATE_LLM_TIMEOUT)
+    # A running job checks in at least once per pair of model calls, each of which
+    # may also wait for a busy model.
+    stale = timezone.now() - timedelta(
+        seconds=3 * settings.PRIVATE_LLM_TIMEOUT + 2 * BUSY_TRIES * BUSY_WAIT)
     with transaction.atomic():
         waiting = Review.objects.filter(status=Review.QUEUED) | Review.objects.filter(
             status=Review.RUNNING, heartbeat_at__lt=stale)

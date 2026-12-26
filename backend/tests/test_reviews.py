@@ -166,3 +166,44 @@ def test_unverifiable_quote_gets_one_more_chance(server):
     assert len(server.requests) == 3 and 'earlier answer' in server.requests[1]['messages'][1]['content']
     assert by_id(result)['service-description']['status'] == 'partial'
     assert [f['rule_id'] for f in result['findings']] == [r['id'] for r in engine.rules_for(False)]
+
+
+def test_cloud_test_host_must_match_and_use_https(settings):
+    settings.CLOUD_TEST_HOST = 'api.groq.com'
+    settings.PRIVATE_LLM_BASE_URL = 'https://api.groq.com/openai/v1'
+    assert llm.checked_base_url() == 'https://api.groq.com/openai/v1'
+    settings.PRIVATE_LLM_BASE_URL = 'http://api.groq.com/openai/v1'
+    with pytest.raises(llm.PrivateModelError, match='HTTPS'):
+        llm.checked_base_url()
+
+
+def test_cloud_test_mode_is_announced(client, settings):
+    assert client.get('/api/server/').json() == {'cloud_test_host': ''}
+    settings.CLOUD_TEST_HOST = 'api.groq.com'
+    assert client.get('/api/server/').json() == {'cloud_test_host': 'api.groq.com'}
+
+
+def test_busy_model_is_asked_again(server, settings, monkeypatch):
+    waits = []
+    monkeypatch.setattr(llm.time, 'sleep', waits.append)
+    settings.PRIVATE_LLM_REASONING_EFFORT = 'low'
+    server.headers, server.statuses, server.replies = {'Retry-After': '7'}, [429, 429], answers()
+    assert review()['summary']['complete']
+    assert waits == [7.0, 7.0]
+    assert server.requests[0]['reasoning_effort'] == 'low'
+
+
+@pytest.mark.parametrize('after, tries', [('7', llm.BUSY_TRIES), ('3600', 1)])
+def test_model_limit_is_reported(server, monkeypatch, after, tries):
+    monkeypatch.setattr(llm.time, 'sleep', lambda s: None)
+    server.status, server.headers = 429, {'Retry-After': after}
+    with pytest.raises(llm.PrivateModelError, match='usage limit'):
+        review()
+    assert len(server.requests) == tries
+
+
+@pytest.mark.parametrize('status, message', [(413, 'too long'), (401, 'API key')])
+def test_model_refusals_are_explained(server, status, message):
+    server.status = status
+    with pytest.raises(llm.PrivateModelError, match=message):
+        review()
