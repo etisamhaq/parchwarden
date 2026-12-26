@@ -103,6 +103,12 @@ export async function download(path: string, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+export async function changePassword(current: string, next: string) {
+  const t = await post<{ access: string; refresh: string }>('/auth/password/', { current, new: next });
+  access = t.access;
+  refresh = t.refresh;
+}
+
 export async function signIn(email: string, password: string, invite?: string) {
   const isNew = invite !== undefined;
   const t = await post<{ access: string; refresh: string }>(isNew ? '/auth/register/' : '/auth/login/', isNew ? { email, password, invite } : { email, password });
