@@ -21,6 +21,10 @@ if not SECRET_KEY:
         raise RuntimeError('SECRET_KEY must be set when DEBUG is off.')
     SECRET_KEY = 'dev-only-key-never-use-this-in-production'
 
+# When set, the first account on a new server must give this code. Set it on any
+# server that strangers can reach before you have signed up.
+SETUP_CODE = os.getenv('SETUP_CODE', '')
+
 ALLOWED_HOSTS = _list('ALLOWED_HOSTS', 'localhost,127.0.0.1')
 
 INSTALLED_APPS = [

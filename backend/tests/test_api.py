@@ -85,6 +85,16 @@ def test_only_the_first_account_is_open(owner, ws):
     assert Membership.objects.get(user__email='second@example.com').role == 'viewer'
 
 
+def test_setup_code_guards_the_first_account(db, settings):
+    settings.SETUP_CODE = 'the-setup-code'
+    c, creds = APIClient(), {'email': 'first@example.com', 'password': PASSWORD}
+    for code in ('', 'wrong', 'é'):
+        assert c.post('/api/auth/register/', {**creds, 'invite': code}, format='json').status_code == 403
+    assert c.post('/api/auth/register/', {**creds, 'invite': 'the-setup-code'}, format='json').status_code == 201
+    second = {**creds, 'email': 'second@example.com', 'invite': 'the-setup-code'}
+    assert c.post('/api/auth/register/', second, format='json').status_code == 403  # first account only
+
+
 def test_existing_user_joins_and_last_owner_stays(owner, ws):
     code = owner.post(f'/api/workspaces/{ws}/members/', {'role': 'reviewer'}, format='json').json()['code']
     other = client_for('other@example.com')

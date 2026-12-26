@@ -1,6 +1,8 @@
+from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.crypto import constant_time_compare
 from rest_framework import permissions, serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -33,7 +35,7 @@ class RegisterSerializer(serializers.Serializer):
 
 
 class RegisterView(APIView):
-    """The first account is open, to set the server up. After that, invites only."""
+    """The first account sets the server up, with SETUP_CODE if there is one. After that, invites only."""
 
     permission_classes = [permissions.AllowAny]
     authentication_classes = []
@@ -46,9 +48,14 @@ class RegisterView(APIView):
         with transaction.atomic():
             first = not User.objects.exists()
             user = User.objects.create_user(data['email'], data['password'])
-            if not first and not Invite.redeem(data['invite'], user):
+            if first:
+                allowed = not settings.SETUP_CODE or constant_time_compare(data['invite'], settings.SETUP_CODE)
+            else:
+                allowed = Invite.redeem(data['invite'], user)
+            if not allowed:
                 transaction.set_rollback(True)
-                return Response({'detail': 'You need a valid invite code to create an account.'},
+                return Response({'detail': 'You need a valid setup code to create the first account.' if first else
+                                 'You need a valid invite code to create an account.'},
                                 status=status.HTTP_403_FORBIDDEN)
         refresh = RefreshToken.for_user(user)
         return Response({'access': str(refresh.access_token), 'refresh': str(refresh)},
