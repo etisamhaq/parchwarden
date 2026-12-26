@@ -1,0 +1,308 @@
+{
+  "id": "dora-ict-contracts",
+  "version": "0.2.0-draft",
+  "name": "DORA ICT contract rules",
+  "sources": [
+    "Regulation (EU) 2022/2554, Article 30(2) and 30(3)",
+    "Delegated Regulation (EU) 2025/532, Articles 4 to 6 (cited as RTS)"
+  ],
+  "legal_review": {
+    "status": "pending",
+    "reviewer": null,
+    "date": null
+  },
+  "notes": [
+    "Requirements are paraphrased. Severities and draft clauses are our own work. A qualified lawyer must approve all three.",
+    "Not covered: the microenterprise derogation in Article 30(3), and sector or national rules."
+  ],
+  "rules": [
+    {
+      "id": "service-description",
+      "title": "Service description and subcontracting permission",
+      "reference": "DORA Art. 30(2)(a)",
+      "applies_to": "all",
+      "severity": "high",
+      "requirement": "Clearly and completely describes all functions and ICT services provided, says whether subcontracting of an ICT service supporting a critical or important function (or material parts of it) is permitted and, if so, the conditions that apply.",
+      "clause": "The Provider shall provide the functions and ICT services described in Schedule [1]. The Provider [may / may not] subcontract ICT services supporting a critical or important function, or material parts of them. Where permitted, subcontracting is subject to the conditions in clause [X]."
+    },
+    {
+      "id": "locations",
+      "title": "Service and data locations",
+      "reference": "DORA Art. 30(2)(b)",
+      "applies_to": "all",
+      "severity": "high",
+      "requirement": "States the regions or countries where the services are provided (including by subcontractors) and where data is processed and stored, and requires the provider to give advance notice before changing those locations.",
+      "clause": "The Provider shall provide the services, and shall process and store data, only in the countries or regions listed in Schedule [2]. The Provider shall notify the Customer in writing at least [90] days before changing any of these locations."
+    },
+    {
+      "id": "data-protection",
+      "title": "Protection of data",
+      "reference": "DORA Art. 30(2)(c)",
+      "applies_to": "all",
+      "severity": "high",
+      "requirement": "Includes provisions on availability, authenticity, integrity and confidentiality for the protection of data, including personal data.",
+      "clause": "The Provider shall maintain measures that ensure the availability, authenticity, integrity and confidentiality of the Customer's data, including personal data, as set out in Schedule [3]."
+    },
+    {
+      "id": "data-return",
+      "title": "Data access, recovery and return",
+      "reference": "DORA Art. 30(2)(d)",
+      "applies_to": "all",
+      "severity": "critical",
+      "requirement": "Ensures the financial entity can access, recover and get back its personal and non-personal data in an easily accessible format if the provider becomes insolvent, is resolved or stops operating, or if the contract ends.",
+      "clause": "On termination of this Agreement, or if the Provider becomes insolvent, enters resolution or discontinues its business, the Provider shall ensure that the Customer can access, recover and receive all its personal and non-personal data in [format], within [30] days."
+    },
+    {
+      "id": "service-levels",
+      "title": "Service level descriptions",
+      "reference": "DORA Art. 30(2)(e)",
+      "applies_to": "all",
+      "severity": "medium",
+      "requirement": "Includes service level descriptions, including how they are updated and revised.",
+      "clause": "The service levels are set out in Schedule [4]. They may be updated or revised only by written agreement of the parties."
+    },
+    {
+      "id": "incident-assistance",
+      "title": "Help during ICT incidents",
+      "reference": "DORA Art. 30(2)(f)",
+      "applies_to": "all",
+      "severity": "high",
+      "requirement": "Obliges the provider to assist when an ICT incident related to the service occurs, at no additional cost or at a cost determined in advance.",
+      "clause": "If an ICT incident related to the services occurs, the Provider shall assist the Customer [at no additional cost / at the rates fixed in Schedule 5]."
+    },
+    {
+      "id": "authority-cooperation",
+      "title": "Cooperation with authorities",
+      "reference": "DORA Art. 30(2)(g)",
+      "applies_to": "all",
+      "severity": "high",
+      "requirement": "Obliges the provider to fully cooperate with the financial entity's competent authorities and resolution authorities, including persons they appoint.",
+      "clause": "The Provider shall fully cooperate with the Customer's competent authorities and resolution authorities, and with any person they appoint."
+    },
+    {
+      "id": "termination",
+      "title": "Termination rights and notice",
+      "reference": "DORA Art. 30(2)(h)",
+      "applies_to": "all",
+      "severity": "high",
+      "requirement": "Sets out termination rights and the related minimum notice periods.",
+      "clause": "The Customer may terminate this Agreement on at least [X] days' written notice, and in each of the circumstances listed in Article 28(7) of Regulation (EU) 2022/2554."
+    },
+    {
+      "id": "training",
+      "title": "Security awareness and training",
+      "reference": "DORA Art. 30(2)(i)",
+      "applies_to": "all",
+      "severity": "low",
+      "requirement": "Sets the conditions for the provider's participation in the financial entity's ICT security awareness programmes and digital operational resilience training.",
+      "clause": "The Provider shall take part in the Customer's ICT security awareness programmes and digital operational resilience training on the conditions in Schedule [6]."
+    },
+    {
+      "id": "performance-targets",
+      "title": "Measurable performance targets",
+      "reference": "DORA Art. 30(3)(a)",
+      "applies_to": "critical",
+      "severity": "high",
+      "requirement": "Includes full service level descriptions with precise quantitative and qualitative performance targets that allow effective monitoring, and corrective action without undue delay when service levels are not met.",
+      "clause": "The Provider shall meet the quantitative and qualitative performance targets in Schedule [4] and report against them [monthly]. If a target is missed, the Provider shall take corrective action without undue delay."
+    },
+    {
+      "id": "reporting",
+      "title": "Notice and reporting of material developments",
+      "reference": "DORA Art. 30(3)(b)",
+      "applies_to": "critical",
+      "severity": "high",
+      "requirement": "Sets notice periods and reporting obligations for the provider, including notification of any development that might materially affect its ability to deliver the services at the agreed service levels.",
+      "clause": "The Provider shall notify the Customer within [X] days of any development that might materially affect its ability to provide the services at the agreed service levels, and shall provide the reports listed in Schedule [7]."
+    },
+    {
+      "id": "continuity",
+      "title": "Contingency plans and ICT security",
+      "reference": "DORA Art. 30(3)(c)",
+      "applies_to": "critical",
+      "severity": "critical",
+      "requirement": "Requires the provider to implement and test business contingency plans, and to have ICT security measures, tools and policies that provide an appropriate level of security.",
+      "clause": "The Provider shall implement business contingency plans, test them at least [annually] and share the results with the Customer. The Provider shall maintain ICT security measures, tools and policies that provide an appropriate level of security for the services."
+    },
+    {
+      "id": "tlpt",
+      "title": "Threat-led penetration testing",
+      "reference": "DORA Art. 30(3)(d)",
+      "applies_to": "critical",
+      "severity": "medium",
+      "requirement": "Obliges the provider to participate and fully cooperate in the financial entity's threat-led penetration testing (TLPT).",
+      "clause": "The Provider shall participate and fully cooperate in the Customer's threat-led penetration testing under Articles 26 and 27 of Regulation (EU) 2022/2554."
+    },
+    {
+      "id": "audit-rights",
+      "title": "Access, inspection and audit rights",
+      "reference": "DORA Art. 30(3)(e)(i)",
+      "applies_to": "critical",
+      "severity": "critical",
+      "requirement": "Gives the financial entity, a third party it appoints, and the competent authority unrestricted rights of access, inspection and audit, including copies of relevant documentation, not impeded or limited by other contract terms or policies.",
+      "clause": "The Customer, any third party it appoints and the competent authority have unrestricted rights of access, inspection and audit in relation to the services, and may take copies of relevant documentation on site. No other term of this Agreement or policy of the Provider limits these rights."
+    },
+    {
+      "id": "alternative-assurance",
+      "title": "Alternative assurance levels",
+      "reference": "DORA Art. 30(3)(e)(ii)",
+      "applies_to": "critical",
+      "severity": "low",
+      "requirement": "Gives the right to agree on alternative assurance levels if other clients' rights are affected.",
+      "clause": "Where exercising the rights in clause [X] would affect the rights of the Provider's other clients, the parties may agree on alternative assurance levels."
+    },
+    {
+      "id": "inspection-cooperation",
+      "title": "Cooperation during inspections",
+      "reference": "DORA Art. 30(3)(e)(iii)",
+      "applies_to": "critical",
+      "severity": "high",
+      "requirement": "Obliges the provider to fully cooperate during onsite inspections and audits by the competent authorities, the Lead Overseer, the financial entity or an appointed third party.",
+      "clause": "The Provider shall fully cooperate during onsite inspections and audits performed by the competent authorities, the Lead Overseer, the Customer or a third party appointed by any of them."
+    },
+    {
+      "id": "audit-details",
+      "title": "Scope and frequency of audits",
+      "reference": "DORA Art. 30(3)(e)(iv)",
+      "applies_to": "critical",
+      "severity": "medium",
+      "requirement": "Includes an obligation to provide details on the scope, procedures and frequency of inspections and audits.",
+      "clause": "The parties shall provide each other with details of the scope, procedures and frequency of the inspections and audits under clause [X]."
+    },
+    {
+      "id": "exit",
+      "title": "Exit strategy and transition period",
+      "reference": "DORA Art. 30(3)(f)",
+      "applies_to": "critical",
+      "severity": "critical",
+      "requirement": "Establishes a mandatory adequate transition period during which the provider keeps providing the services, and which lets the financial entity move to another provider or an in-house solution.",
+      "clause": "On expiry or termination for any reason, the Provider shall continue to provide the services for a transition period of at least [12] months, and shall support the Customer's migration to another provider or to an in-house solution."
+    },
+    {
+      "id": "sub-eligible",
+      "title": "Which services may be subcontracted",
+      "reference": "RTS Art. 4(1)",
+      "applies_to": "subcontracting",
+      "severity": "high",
+      "requirement": "Identifies which ICT services supporting critical or important functions, or material parts of them, may be subcontracted and under which conditions.",
+      "clause": "Only the services listed in Schedule [8] may be subcontracted, on the conditions stated there."
+    },
+    {
+      "id": "sub-responsibility",
+      "title": "Responsibility for subcontractors",
+      "reference": "RTS Art. 4(1)(a)",
+      "applies_to": "subcontracting",
+      "severity": "critical",
+      "requirement": "States that the provider is responsible for the services provided by its subcontractors.",
+      "clause": "The Provider remains responsible for the provision of all services provided by its subcontractors."
+    },
+    {
+      "id": "sub-monitoring",
+      "title": "Provider monitors subcontractors",
+      "reference": "RTS Art. 4(1)(b)",
+      "applies_to": "subcontracting",
+      "severity": "high",
+      "requirement": "Requires the provider to monitor all subcontracted ICT services that support critical or important functions, so that its obligations to the financial entity are continuously met.",
+      "clause": "The Provider shall monitor all subcontracted services to ensure that its obligations under this Agreement are continuously met."
+    },
+    {
+      "id": "sub-reporting",
+      "title": "Reporting on subcontractors",
+      "reference": "RTS Art. 4(1)(c)",
+      "applies_to": "subcontracting",
+      "severity": "high",
+      "requirement": "Sets out the provider's monitoring and reporting obligations towards the financial entity regarding subcontractors that support critical or important functions.",
+      "clause": "The Provider shall report to the Customer [quarterly] on the performance and risks of its subcontractors, in the form set out in Schedule [7]."
+    },
+    {
+      "id": "sub-location-risk",
+      "title": "Location risk assessment",
+      "reference": "RTS Art. 4(1)(d)",
+      "applies_to": "subcontracting",
+      "severity": "medium",
+      "requirement": "Requires the provider to assess all risks associated with the location of current or potential subcontractors and their parent companies, and with the location the service is provided from.",
+      "clause": "Before appointing a subcontractor, the Provider shall assess all risks associated with the location of the subcontractor and its parent company and the location from which the service is provided."
+    },
+    {
+      "id": "sub-data-location",
+      "title": "Where subcontractors hold data",
+      "reference": "RTS Art. 4(1)(e)",
+      "applies_to": "subcontracting",
+      "severity": "high",
+      "requirement": "States the location of data processed or stored by subcontractors, where relevant.",
+      "clause": "Subcontractors shall process and store data only in the locations listed in Schedule [2]."
+    },
+    {
+      "id": "sub-flowdown-reporting",
+      "title": "Reporting duties passed to subcontractors",
+      "reference": "RTS Art. 4(1)(f)",
+      "applies_to": "subcontracting",
+      "severity": "medium",
+      "requirement": "Requires the provider to set out, in its contracts with subcontractors, the subcontractor's monitoring and reporting obligations towards the provider and, where agreed, the financial entity.",
+      "clause": "The Provider shall specify in each subcontract the subcontractor's monitoring and reporting obligations towards the Provider and, where agreed, the Customer."
+    },
+    {
+      "id": "sub-continuity",
+      "title": "Continuity through the chain",
+      "reference": "RTS Art. 4(1)(g)",
+      "applies_to": "subcontracting",
+      "severity": "critical",
+      "requirement": "Requires the provider to ensure continuity of the ICT services throughout the chain of subcontractors if a subcontractor fails to meet its contractual obligations.",
+      "clause": "The Provider shall ensure the continuity of the services throughout the chain of subcontractors if any subcontractor fails to meet its obligations."
+    },
+    {
+      "id": "sub-flowdown-continuity",
+      "title": "Contingency plans passed to subcontractors",
+      "reference": "RTS Art. 4(1)(h)",
+      "applies_to": "subcontracting",
+      "severity": "high",
+      "requirement": "Requires the provider's contracts with subcontractors to contain business contingency plan requirements and the service levels subcontractors must meet in relation to those plans.",
+      "clause": "Each subcontract shall contain business contingency plan requirements equivalent to those in clause [X] and the related service levels."
+    },
+    {
+      "id": "sub-flowdown-security",
+      "title": "Security standards passed to subcontractors",
+      "reference": "RTS Art. 4(1)(i)",
+      "applies_to": "subcontracting",
+      "severity": "high",
+      "requirement": "Requires the provider's contracts with subcontractors to specify ICT security standards and any additional security requirements.",
+      "clause": "Each subcontract shall specify the ICT security standards and additional security requirements in Schedule [3]."
+    },
+    {
+      "id": "sub-audit",
+      "title": "Audit rights over subcontractors",
+      "reference": "RTS Art. 4(1)(j)",
+      "applies_to": "subcontracting",
+      "severity": "critical",
+      "requirement": "Requires subcontractors to grant the financial entity and the relevant competent and resolution authorities the same rights of access, inspection and audit as the provider does.",
+      "clause": "The Provider shall ensure that each subcontractor grants the Customer and the relevant competent and resolution authorities the same rights of access, inspection and audit as those in clause [X]."
+    },
+    {
+      "id": "sub-change-notice",
+      "title": "Notice of subcontracting changes",
+      "reference": "RTS Arts. 4(1)(k), 5(1)",
+      "applies_to": "subcontracting",
+      "severity": "high",
+      "requirement": "Requires the provider to notify the financial entity of intended material changes to subcontracting arrangements well in time for it to assess the impact.",
+      "clause": "The Provider shall notify the Customer of any intended material change to its subcontracting arrangements at least [60] days in advance, with the information needed to assess its impact."
+    },
+    {
+      "id": "sub-change-approval",
+      "title": "Right to approve or object",
+      "reference": "RTS Art. 5(2) and 5(3)",
+      "applies_to": "subcontracting",
+      "severity": "critical",
+      "requirement": "Gives a reasonable notice period in which the financial entity can approve or object to material subcontracting changes, and allows the provider to implement them only after approval or if there is no objection by the end of that period.",
+      "clause": "The Customer may approve or object to the change within [60] days of notice. The Provider shall not implement it before the Customer has approved it, or before that period ends without objection."
+    },
+    {
+      "id": "sub-termination",
+      "title": "Right to end the contract over subcontracting",
+      "reference": "RTS Arts. 4(1)(l), 6",
+      "applies_to": "subcontracting",
+      "severity": "critical",
+      "requirement": "Gives the financial entity the right to terminate if the provider makes material subcontracting changes despite an objection, makes them before the notice period ends without approval, or subcontracts a service that the contract does not explicitly permit.",
+      "clause": "The Customer may terminate this Agreement if the Provider implements a material subcontracting change despite the Customer's objection, implements it before the notice period ends without approval, or subcontracts a service not explicitly permitted by this Agreement."
+    }
+  ]
+}
