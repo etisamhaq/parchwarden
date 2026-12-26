@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'accounts',
     'contracts',
+    'contact',
 ]
 
 MIDDLEWARE = [
@@ -69,11 +70,13 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
     'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.ScopedRateThrottle'],
-    'DEFAULT_THROTTLE_RATES': {'auth': '20/hour', 'review': '60/hour', 'upload': '200/hour'},
+    'DEFAULT_THROTTLE_RATES': {'auth': '20/hour', 'review': '60/hour', 'upload': '200/hour', 'contact': '5/hour'},
 }
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    # Changing a password signs out every other session.
+    'CHECK_REVOKE_TOKEN': True,
 }
 
 # ── Private model ───────────────────────────────────────────────────────────
@@ -92,6 +95,9 @@ PRIVATE_LLM_TRUSTED_HOSTS = _list('PRIVATE_LLM_TRUSTED_HOSTS')
 CLOUD_TEST_HOST = os.getenv('CLOUD_TEST_HOST', '').strip().lower()
 # For reasoning models that accept it: low, medium or high. Empty sends nothing.
 PRIVATE_LLM_REASONING_EFFORT = os.getenv('PRIVATE_LLM_REASONING_EFFORT', '')
+
+# Messages from the website's contact form are deleted after this many days.
+CONTACT_RETENTION_DAYS = 180
 
 # Longer contracts are refused with a clear message, never silently cut.
 MAX_CONTRACT_CHARS = int(os.getenv('MAX_CONTRACT_CHARS', '200000'))

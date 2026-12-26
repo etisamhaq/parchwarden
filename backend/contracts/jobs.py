@@ -10,6 +10,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from reviews import engine
+from contact.models import ContactMessage
 from reviews.llm import BUSY_TRIES, BUSY_WAIT, PrivateModelError
 
 from .extract import where
@@ -95,6 +96,12 @@ def run(review: Review) -> None:
 
 
 def purge_expired() -> int:
+    ContactMessage.objects.filter(
+        created_at__lt=timezone.now() - timedelta(days=settings.CONTACT_RETENTION_DAYS)).delete()
+    return purge_contracts()
+
+
+def purge_contracts() -> int:
     """Delete contracts past their deletion date, with all text and findings."""
     count = 0
     for contract in Contract.objects.filter(delete_on__lte=timezone.localdate()).select_related('workspace'):
