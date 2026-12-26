@@ -1,9 +1,11 @@
 import os
 
+import dj_database_url
+
 os.environ['DEBUG'] = 'True'
 from .settings import *  # noqa: E402,F401,F403
 
-DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}
+DATABASES = {'default': dj_database_url.parse(os.getenv('TEST_DATABASE_URL', 'sqlite://:memory:'))}
 PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
 REST_FRAMEWORK = {**REST_FRAMEWORK, 'DEFAULT_THROTTLE_RATES': {'auth': None, 'review': None, 'upload': None}}  # noqa: F405
 # Never inherit a real endpoint from a developer's .env.
